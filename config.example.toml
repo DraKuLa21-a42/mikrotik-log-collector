@@ -1,0 +1,22 @@
+[server]
+listen_host = "0.0.0.0"
+udp_port = 5514
+tcp_port = 5514            # 0 = вимкнути TCP
+# Приймати лише з цих IP (порожньо = з усіх)
+allowed_sources = []
+
+[storage]
+db_path = "/var/lib/mikrotik-collector/logs.db"
+retention_days = 30        # 0 = не видаляти старі записи
+use_device_timestamp = false   # false = час отримання на сервері (надійніше)
+
+# IP відправника -> зрозуміла назва пристрою
+[devices]
+# "192.168.88.1" = "office-rb4011"
+
+[web]
+host = "10.7.1.1"         # 0.0.0.0 лише якщо немає reverse proxy
+port = 8080
+session_hours = 12
+cookie_secure = false      # true, якщо відкриваєте через HTTPS
+forwarded_allow_ips = "127.0.0.1"   # довірений reverse proxy (X-Forwarded-For)

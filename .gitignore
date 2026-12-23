@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Runtime data and local config (never commit)
+*.db
+*.db-shm
+*.db-wal
+config.toml
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
