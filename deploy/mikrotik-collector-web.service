@@ -1,0 +1,21 @@
+[Unit]
+Description=MikroTik log collector - web interface
+After=network.target mikrotik-collector.service
+
+[Service]
+Type=simple
+User=mtcollector
+Group=mtcollector
+WorkingDirectory=/opt/scripts/mikrotik-collector
+ExecStart=/opt/scripts/mikrotik-collector/venv/bin/python -m collector -c /opt/scripts/mikrotik-collector/config.toml web
+Restart=always
+RestartSec=3
+StateDirectory=mikrotik-collector
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/mikrotik-collector
+
+[Install]
+WantedBy=multi-user.target

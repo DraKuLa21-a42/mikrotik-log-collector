@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Логи MikroTik</title>
+  <link rel="stylesheet" href="static/app.css">
+</head>
+
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form">
+      <h1>Логи MikroTik</h1>
+      <p class="hint">Увійдіть, щоб переглядати події роутера.</p>
+      <label>Логін
+        <input id="login-user" name="username" autocomplete="username" required>
+      </label>
+      <label>Пароль
+        <input id="login-pass" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="primary" type="submit">Увійти</button>
+    </form>
+  </main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <h1>Логи MikroTik</h1>
+      <div class="who">
+        <span id="whoami"></span>
+        <button id="logout" class="ghost" type="button">Вийти</button>
+      </div>
+    </header>
+
+    <section class="filters" aria-label="Фільтри">
+      <input id="q" type="search" placeholder="Шукати в тексті повідомлення" aria-label="Шукати в тексті повідомлення"
+        autocomplete="off">
+      <div class="filter-row">
+        <div id="ranges" class="segmented" role="group" aria-label="Період">
+          <button type="button" data-range="15m">15 хв</button>
+          <button type="button" data-range="1h">1 год</button>
+          <button type="button" data-range="24h">24 год</button>
+          <button type="button" data-range="7d">7 днів</button>
+          <button type="button" data-range="30d">30 днів</button>
+          <button type="button" data-range="all">Усе</button>
+        </div>
+        <select id="f-device" aria-label="Пристрій"></select>
+        <select id="f-category" aria-label="Категорія"></select>
+        <select id="f-event" aria-label="Подія"></select>
+        <select id="f-level" aria-label="Рівень"></select>
+        <button id="hide-open" class="ghost" type="button">Приховування</button>
+        <label class="switch"><input id="live" type="checkbox"><span>Стежити наживо</span></label>
+      </div>
+      <div id="chips" class="chips"></div>
+    </section>
+
+    <section class="pulse-wrap" aria-label="Кількість подій у часі">
+      <div class="pulse-head">
+        <div class="pulse-info"><span id="pulse-total"></span><span id="hidden-note" class="hidden-note"></span></div>
+        <ul id="legend" class="legend"></ul>
+      </div>
+      <div id="pulse" class="pulse"></div>
+      <div class="pulse-axis"><span id="axis-start"></span><span id="axis-end"></span></div>
+    </section>
+
+    <section id="results" class="results" aria-live="polite"></section>
+    <div class="more"><button id="more" class="ghost" type="button" hidden>Показати ще</button></div>
+  </div>
+
+  <dialog id="hide-dialog" aria-labelledby="hide-title">
+    <div class="dlg-head">
+      <h2 id="hide-title">Приховані повідомлення</h2>
+      <button id="hide-close" class="ghost" type="button">Закрити</button>
+    </div>
+    <p class="hint">Повідомлення, що підпадають під ввімкнені правила, не показуються у списку й на графіку, але
+      лишаються в базі. Правила діють лише для вашого облікового запису.</p>
+    <ul id="hide-list" class="hide-list"></ul>
+    <form id="hide-form" class="hide-form">
+      <h3>Нове правило</h3>
+      <div class="hide-grid">
+        <select id="hide-kind" aria-label="Тип правила">
+          <option value="contains">Містить текст</option>
+          <option value="glob">Маска (* та ?)</option>
+          <option value="regex">Регулярний вираз</option>
+        </select>
+        <input id="hide-pattern" type="text" required maxlength="500" aria-label="Шаблон" autocomplete="off">
+        <input id="hide-name" type="text" maxlength="80" placeholder="Назва (необовʼязково)" aria-label="Назва правила"
+          autocomplete="off">
+      </div>
+      <p id="hide-help" class="hint"></p>
+      <div id="hide-preview" class="hide-preview" aria-live="polite"></div>
+      <p id="hide-error" class="error" role="alert" hidden></p>
+      <div class="hide-actions">
+        <button id="hide-test" class="ghost" type="button">Перевірити на поточній вибірці</button>
+        <button class="primary" type="submit">Додати правило</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="static/app.js" defer></script>
+</body>
+
+</html>
