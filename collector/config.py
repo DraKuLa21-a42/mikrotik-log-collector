@@ -22,6 +22,8 @@ class Config:
     batch_size: int = 500
     flush_interval: float = 0.5
     log_level: str = "INFO"
+    config_path: str | None = None     # звідки завантажено (для перечитування за SIGHUP)
+    exclude: list[dict] = field(default_factory=list)   # правила [[exclude]]
     # веб-інтерфейс
     web_host: str = "127.0.0.1"
     web_port: int = 8080
@@ -35,6 +37,7 @@ def load_config(path: str | None) -> Config:
     cfg = Config()
     if not path:
         return cfg
+    cfg.config_path = path
     data = tomllib.loads(Path(path).read_text(encoding="utf-8"))
     srv = data.get("server", {})
     sto = data.get("storage", {})
@@ -54,4 +57,5 @@ def load_config(path: str | None) -> Config:
             setattr(cfg, key, web[key])
     cfg.base_path = "/" + cfg.base_path.strip("/") if cfg.base_path.strip("/") else ""
     cfg.devices = dict(data.get("devices", {}))
+    cfg.exclude = list(data.get("exclude", []))
     return cfg

@@ -6,7 +6,8 @@ import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 
-from .config import Config
+from .config import Config, load_config
+from .filters import ExcludeRules
 from .db import Storage
 from .parser import parse_syslog
 
@@ -20,6 +21,8 @@ class Collector:
         self.queue: asyncio.Queue[dict] = asyncio.Queue(cfg.queue_size)
         self.pool = ThreadPoolExecutor(max_workers=1)   # єдиний письменник БД
         self.received = self.dropped = self.rejected = 0
+        self.rules = ExcludeRules(cfg.exclude)
+        self.excluded: dict[str, int] = {}
         self._allowed = set(cfg.allowed_sources)
 
     # ---- вхідні повідомлення ----
@@ -34,11 +37,27 @@ class Collector:
         rec["source_ip"] = source_ip
         rec["device"] = (self.cfg.devices.get(source_ip)
                          or rec.get("hostname") or source_ip)
+        rule = self.rules.match(rec)
+        if rule:
+            self.excluded[rule.name] = self.excluded.get(rule.name, 0) + 1
+            return
         try:
             self.queue.put_nowait(rec)
             self.received += 1
         except asyncio.QueueFull:
             self.dropped += 1
+
+    def reload_rules(self) -> None:
+        """Перечитує [[exclude]] з config.toml (сигнал SIGHUP / systemctl reload)."""
+        if not self.cfg.config_path:
+            return
+        try:
+            new = ExcludeRules(load_config(self.cfg.config_path).exclude)
+        except Exception as e:
+            log.error("Не вдалося перечитати правила, лишаю старі: %s", e)
+            return
+        self.rules = new
+        log.info("Правила виключення перечитано: %d", len(new))
 
     # ---- транспорти ----
     class _UDP(asyncio.DatagramProtocol):
@@ -99,8 +118,12 @@ class Collector:
     async def _reporter(self) -> None:
         while True:
             await asyncio.sleep(60)
-            log.info("отримано=%d відкинуто(черга)=%d відхилено(IP)=%d у черзі=%d",
-                     self.received, self.dropped, self.rejected, self.queue.qsize())
+            log.info("отримано=%d відкинуто(черга)=%d відхилено(IP)=%d у черзі=%d виключено=%d",
+                     self.received, self.dropped, self.rejected, self.queue.qsize(),
+                     sum(self.excluded.values()))
+            if self.excluded:
+                top = sorted(self.excluded.items(), key=lambda kv: -kv[1])[:5]
+                log.info("виключено за правилами: %s", ", ".join(f"{k}={v}" for k, v in top))
 
     async def run(self) -> None:
         loop = asyncio.get_running_loop()
